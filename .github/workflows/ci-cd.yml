@@ -1,0 +1,55 @@
+name: SkillSwap CI/CD & DevSecOps Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-test-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        run: npm --prefix backend ci
+      - name: Run Jest & Supertest suite
+        run: npm --prefix backend test
+      - name: Run npm vulnerability audit
+        run: npm --prefix backend audit --audit-level=high || true
+      - name: Run Snyk security scan (when SNYK_TOKEN configured)
+        if: env.SNYK_TOKEN != ''
+        uses: snyk/actions/node@master
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        with:
+          args: --file=backend/package.json
+
+  frontend-build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+      - name: Build React Vite bundle
+        run: npm --prefix frontend run build
+      - name: Run npm vulnerability audit
+        run: npm --prefix frontend audit --audit-level=high || true
+
+  docker-build:
+    needs: [backend-test-and-audit, frontend-build-and-audit]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Docker Compose images
+        run: docker compose build

@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "SkillSwap Peer-to-Peer Skill Exchange API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+    },
+    {
+      "name": "Register User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Demo Learner\",\n  \"email\": \"demo@skillswap.edu\",\n  \"password\": \"SkillSwap@2026\",\n  \"college\": \"SECE\",\n  \"location\": \"Coimbatore\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Login User",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"srinidhi@skillswap.edu\",\n  \"password\": \"SkillSwap@2026\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Discover Skills",
+      "request": { "method": "GET", "url": "{{baseUrl}}/skills?q=Python&page=1&limit=10" }
+    },
+    {
+      "name": "Get Intelligent Matches",
+      "request": { "method": "GET", "url": "{{baseUrl}}/matches" }
+    },
+    {
+      "name": "AI Learning Path",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"skill\": \"UI/UX Design\",\n  \"level\": \"Beginner\",\n  \"weeks\": 4\n}"
+        },
+        "url": "{{baseUrl}}/ai/learning-path"
+      }
+    },
+    {
+      "name": "RAG Ask Documents",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What are the REST API status code guidelines?\"\n}"
+        },
+        "url": "{{baseUrl}}/rag/ask"
+      }
+    },
+    {
+      "name": "Dashboard Analytics",
+      "request": { "method": "GET", "url": "{{baseUrl}}/analytics/dashboard" }
+    },
+    {
+      "name": "Admin Overview",
+      "request": { "method": "GET", "url": "{{baseUrl}}/admin/overview" }
+    }
+  ]
+}
